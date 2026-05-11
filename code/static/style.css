@@ -1,0 +1,291 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+:root {
+    --bg-dark:    #0a0e1a;
+    --bg-card:    #111827;
+    --bg-input:   #1a2236;
+    --accent:     #f59e0b;
+    --accent-dim: #d97706;
+    --text-primary: #f1f5f9;
+    --text-muted:   #94a3b8;
+    --border:     #1e2d45;
+    --border-focus: #f59e0b;
+    --success:    #10b981;
+    --radius:     12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 60px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* animated background blobs */
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+}
+body::before {
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(245,158,11,0.12), transparent 70%);
+    top: -80px;
+    right: -80px;
+    animation: drift 8s ease-in-out infinite alternate;
+}
+body::after {
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, rgba(16,185,129,0.08), transparent 70%);
+    bottom: 0;
+    left: -60px;
+    animation: drift 10s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+    from { transform: translate(0, 0); }
+    to   { transform: translate(30px, 20px); }
+}
+
+/* ── Card ── */
+.container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 36px 44px;
+    box-shadow:
+        0 0 0 1px rgba(245,158,11,0.06),
+        0 32px 64px rgba(0,0,0,0.5);
+    animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Header ── */
+.header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.car-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-radius: 18px;
+    font-size: 30px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(245,158,11,0.3);
+}
+
+h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* ── Section divider ── */
+.section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 28px 0 14px;
+}
+
+/* ── Two-column grid ── */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+/* ── Field ── */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: fadeIn 0.4s both;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: block;
+    text-align: left;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+input::placeholder {
+    color: #3d5068;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--border-focus);
+    background: #1e2c42;
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.12);
+}
+
+select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg fill='%23f59e0b' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5.5 7l4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 38px;
+    cursor: pointer;
+}
+
+select option {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+/* ── Button ── */
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 28px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0a0e1a;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+    box-shadow: 0 6px 20px rgba(245,158,11,0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.15s;
+}
+
+button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(245,158,11,0.4);
+}
+
+button:hover::after {
+    background: rgba(255,255,255,0.06);
+}
+
+button:active {
+    transform: translateY(0);
+    filter: brightness(0.96);
+}
+
+/* ── Result box ── */
+#result {
+    display: none;
+    margin-top: 24px;
+    padding: 18px 20px;
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--success);
+    text-align: left;
+    line-height: 1.7;
+    animation: popIn 0.3s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+#result.error {
+    background: rgba(239,68,68,0.07);
+    border-color: rgba(239,68,68,0.2);
+    color: #f87171;
+}
+
+@keyframes popIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── Loading spinner inside button ── */
+.btn-text { display: inline-block; }
+.btn-loader {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(10,14,26,0.3);
+    border-top-color: #0a0e1a;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+button.loading .btn-text  { display: none; }
+button.loading .btn-loader { display: block; }

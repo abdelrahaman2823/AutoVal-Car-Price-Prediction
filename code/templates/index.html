@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoVal — Car Price Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Mono:wght@300;400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+
+  /* ─── FORM SIDE (unchanged) ─── */
+  .av-root {
+    font-family: 'Syne', sans-serif;
+    background: #06060e;
+    min-height: 100vh;
+    padding: 48px 24px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); }
+  .orb1 { width:500px;height:500px;background:radial-gradient(circle,rgba(220,160,30,0.11),transparent 70%);top:-180px;right:-120px;animation:drift1 9s ease-in-out infinite alternate; }
+  .orb2 { width:380px;height:380px;background:radial-gradient(circle,rgba(80,50,200,0.09),transparent 70%);bottom:-80px;left:-80px;animation:drift2 11s ease-in-out infinite alternate; }
+  .orb3 { width:260px;height:260px;background:radial-gradient(circle,rgba(20,180,140,0.07),transparent 70%);top:40%;left:30%;animation:drift1 14s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,20px) scale(1.08)} }
+  @keyframes drift2 { from{transform:translate(0,0) scale(1)} to{transform:translate(-20px,30px) scale(1.05)} }
+  .grid-lines { position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px);background-size:60px 60px;animation:gridPulse 6s ease-in-out infinite alternate; }
+  @keyframes gridPulse { from{opacity:0.6} to{opacity:1} }
+  .av-wrap { max-width:620px;margin:0 auto;position:relative;z-index:1; }
+  .fade-up { opacity:0;transform:translateY(24px);animation:fadeUp 0.65s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .fade-up:nth-child(1){animation-delay:0.05s} .fade-up:nth-child(2){animation-delay:0.18s} .fade-up:nth-child(3){animation-delay:0.3s}
+  @keyframes fadeUp { to{opacity:1;transform:translateY(0)} }
+  .av-top { display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:20px;margin-bottom:44px; }
+  .av-logo { font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:#ede8e0;letter-spacing:.06em; }
+  .av-logo span { background:linear-gradient(90deg,#f0c040,#e8843a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:italic; }
+  .av-pill { font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;color:#f0c040;border:1px solid rgba(240,192,64,.28);padding:4px 13px;border-radius:100px;animation:pillGlow 3s ease-in-out infinite alternate; }
+  @keyframes pillGlow { from{box-shadow:0 0 0px rgba(240,192,64,0)} to{box-shadow:0 0 12px rgba(240,192,64,0.2)} }
+  .av-hero { margin-bottom:44px; }
+  .av-hero-tag { font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.22em;color:#404060;text-transform:uppercase;margin-bottom:14px; }
+  .av-hero h1 { font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;line-height:1.06;color:#ede8e0; }
+  .av-hero h1 em { background:linear-gradient(90deg,#f0c040,#e8843a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:italic; }
+  .av-hero p { margin-top:16px;font-size:12px;color:#404060;line-height:1.85;font-weight:400;max-width:400px;font-family:'DM Mono',monospace; }
+  .av-card { background:linear-gradient(160deg,#111128 0%,#0e0e22 100%);border:1px solid rgba(255,255,255,0.07);border-radius:22px;padding:38px;position:relative;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.04); }
+  .av-card::before { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,#f0c040 40%,#e8843a 60%,transparent 100%);opacity:0;animation:lineReveal 0.9s 0.4s ease forwards; }
+  @keyframes lineReveal { from{opacity:0;transform:scaleX(0.3)} to{opacity:0.55;transform:scaleX(1)} }
+  .av-card::after { content:'';position:absolute;bottom:0;right:0;width:180px;height:180px;background:radial-gradient(circle at bottom right,rgba(240,192,64,0.05),transparent 70%);pointer-events:none; }
+  .av-sec { display:flex;align-items:center;gap:12px;margin:30px 0 18px;opacity:0;animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .av-sec:nth-of-type(1){animation-delay:0.45s} .av-sec:nth-of-type(2){animation-delay:0.55s} .av-sec:nth-of-type(3){animation-delay:0.65s} .av-sec:nth-of-type(4){animation-delay:0.75s}
+  .av-sec:first-child { margin-top:0; }
+  .av-sec-n { font-family:'DM Mono',monospace;font-size:9px;color:#f0c040;background:rgba(240,192,64,0.08);border:1px solid rgba(240,192,64,0.18);width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.2s,box-shadow 0.2s; }
+  .av-sec:hover .av-sec-n { background:rgba(240,192,64,0.16);box-shadow:0 0 12px rgba(240,192,64,0.2); }
+  .av-sec-t { font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#404060;transition:color 0.2s; }
+  .av-sec:hover .av-sec-t { color:#6060a0; }
+  .av-sec-l { flex:1;height:1px;background:rgba(255,255,255,0.06); }
+  .av-g2 { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+  .av-f { display:flex;flex-direction:column;gap:7px;opacity:0;animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .av-f:nth-child(1){animation-delay:0.5s} .av-f:nth-child(2){animation-delay:0.55s} .av-f:nth-child(3){animation-delay:0.6s} .av-f:nth-child(4){animation-delay:0.65s} .av-f:nth-child(5){animation-delay:0.7s} .av-f:nth-child(6){animation-delay:0.75s}
+  .av-f label { font-family:'DM Mono',monospace;font-size:9px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:#404060;transition:color 0.2s; }
+  .av-f:focus-within label { color:#f0c040; }
+  .av-f input,.av-f select { width:100%;padding:11px 14px;background:#09091e;border:1px solid rgba(255,255,255,0.07);border-radius:10px;color:#ede8e0;font-family:'DM Mono',monospace;font-size:13px;font-weight:300;outline:none;-webkit-appearance:none;appearance:none;transition:border-color 0.25s,background 0.25s,box-shadow 0.25s; }
+  .av-f input::placeholder { color:#1c1c38; }
+  .av-f input:focus,.av-f select:focus { border-color:rgba(240,192,64,0.5);background:#0c0c22;box-shadow:0 0 0 3px rgba(240,192,64,0.07); }
+  .av-f select { background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23f0c040' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px;cursor:pointer; }
+  .av-f select option { background:#111128;color:#ede8e0; }
+  .av-btn { width:100%;margin-top:32px;padding:15px 24px;background:linear-gradient(135deg,#f0c040,#e8843a);color:#06060e;border:none;border-radius:11px;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 32px rgba(240,192,64,0.22);transition:transform 0.15s,box-shadow 0.2s,filter 0.15s;position:relative;overflow:hidden;opacity:0;animation:fadeUp 0.5s 0.85s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .av-btn::after { content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);animation:shimmer 3s 1.5s ease-in-out infinite; }
+  @keyframes shimmer { 0%{left:-100%} 40%{left:150%} 100%{left:150%} }
+  .av-btn:hover { transform:translateY(-2px);box-shadow:0 14px 40px rgba(240,192,64,0.35);filter:brightness(1.06); }
+  .av-btn:active { transform:none;filter:brightness(0.94); }
+  .av-btn .arr { font-size:15px;transition:transform 0.2s; }
+  .av-btn:hover .arr { transform:translateX(5px); }
+  .av-btn-random { width:100%;margin-top:12px;padding:11px 24px;background:transparent;color:#6060a0;border:1px solid rgba(96,96,160,0.25);border-radius:11px;font-family:'DM Mono',monospace;font-size:9px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color 0.2s,color 0.2s,background 0.2s;opacity:0;animation:fadeUp 0.5s 0.95s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .av-btn-random:hover { border-color:rgba(96,96,200,0.5);color:#9090d0;background:rgba(96,96,160,0.06); }
+  .av-btn-random:active { opacity:0.7; }
+  .av-btn-random .dice { font-size:13px; }
+  .av-result { margin-top:22px;background:linear-gradient(135deg,rgba(20,180,140,0.08),rgba(20,180,140,0.02));border:1px solid rgba(20,180,140,0.22);border-radius:13px;padding:22px 26px;animation:popIn 0.45s cubic-bezier(0.16,1,0.3,1) both; }
+  @keyframes popIn { from{opacity:0;transform:scale(0.95) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .av-r-row { display:flex;align-items:baseline;justify-content:space-between;gap:12px; }
+  .av-r-row+.av-r-row { margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.05); }
+  .av-r-lbl { font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#404060; }
+  .av-r-price { font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;background:linear-gradient(90deg,#4ade80,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em;line-height:1;animation:countUp 0.8s cubic-bezier(0.16,1,0.3,1) both; }
+  @keyframes countUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .av-r-price small { font-size:11px;font-family:'DM Mono',monospace;font-weight:300;margin-left:4px;background:none;-webkit-text-fill-color:#404060; }
+  .av-r-cat { font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#f0c040,#e8843a);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+  .av-foot { margin-top:24px;text-align:center;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;color:#1a1a30; }
+
+  /* ─── DASHBOARD BUTTON ─── */
+  .av-btn-dash {
+    width: 100%; margin-top: 14px;
+    padding: 13px 24px;
+    background: transparent;
+    color: #60a0d0;
+    border: 1px solid rgba(60,120,200,0.3);
+    border-radius: 11px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; font-weight: 400;
+    letter-spacing: .18em; text-transform: uppercase;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+    opacity: 0;
+    animation: fadeUp 0.5s 1.05s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .av-btn-dash:hover {
+    border-color: rgba(60,140,240,0.6);
+    color: #90c8f0;
+    background: rgba(60,120,200,0.08);
+    box-shadow: 0 0 20px rgba(60,120,200,0.15);
+  }
+  .av-btn-dash .dash-icon { font-size: 15px; }
+
+  /* ─── FULLSCREEN DASHBOARD OVERLAY ─── */
+  #dash-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #04040c;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  #dash-overlay.open {
+    opacity: 1; pointer-events: all;
+  }
+
+  /* grid bg inside dashboard */
+  .dash-grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+  .dash-orb1 {
+    position:absolute;width:600px;height:600px;border-radius:50%;
+    background:radial-gradient(circle,rgba(30,100,220,0.08),transparent 70%);
+    top:-200px;right:-150px;pointer-events:none;filter:blur(80px);
+    animation: drift1 10s ease-in-out infinite alternate;
+  }
+  .dash-orb2 {
+    position:absolute;width:400px;height:400px;border-radius:50%;
+    background:radial-gradient(circle,rgba(20,180,140,0.06),transparent 70%);
+    bottom:-100px;left:-100px;pointer-events:none;filter:blur(80px);
+    animation: drift2 12s ease-in-out infinite alternate;
+  }
+
+  /* dash header */
+  .dash-header {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 32px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+  .dash-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300;
+    color: #ede8e0; letter-spacing: .04em;
+  }
+  .dash-title em {
+    background: linear-gradient(90deg, #60b8f0, #40d4b8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-style: italic;
+  }
+  .dash-pill {
+    font-family: 'DM Mono', monospace; font-size: 8px;
+    letter-spacing: .18em; color: #40b8f0;
+    border: 1px solid rgba(64,184,240,.25);
+    padding: 3px 12px; border-radius: 100px;
+    margin-left: 16px;
+  }
+  .dash-close {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    color: #404060; font-size: 18px;
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Mono', monospace;
+  }
+  .dash-close:hover { background: rgba(255,60,60,0.1); border-color: rgba(255,60,60,0.25); color: #e06060; }
+
+  /* dash body */
+  .dash-body {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    padding: 24px 32px 32px;
+    position: relative; z-index: 2;
+  }
+
+  /* KPI row */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: linear-gradient(160deg, #0e0e26, #0a0a1e);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s, transform 0.5s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(64,184,240,0.5), transparent);
+  }
+  #dash-overlay.open .kpi-card { opacity: 1; transform: translateY(0); }
+  #dash-overlay.open .kpi-card:nth-child(1) { transition-delay: 0.1s; }
+  #dash-overlay.open .kpi-card:nth-child(2) { transition-delay: 0.18s; }
+  #dash-overlay.open .kpi-card:nth-child(3) { transition-delay: 0.26s; }
+  #dash-overlay.open .kpi-card:nth-child(4) { transition-delay: 0.34s; }
+
+  .kpi-label {
+    font-family: 'DM Mono', monospace; font-size: 8px;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: #404060; margin-bottom: 10px;
+  }
+  .kpi-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px; font-weight: 300;
+    background: linear-gradient(90deg, #60b8f0, #40d4b8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .kpi-sub {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    color: #2a2a50; margin-top: 4px;
+  }
+
+  /* charts grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 18px;
+  }
+  .chart-card {
+    background: linear-gradient(160deg, #0e0e26, #0a0a1e);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 24px;
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .chart-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(64,184,240,0.3), transparent);
+  }
+  #dash-overlay.open .chart-card { opacity: 1; transform: translateY(0); }
+  #dash-overlay.open .chart-card:nth-child(1) { transition-delay: 0.22s; }
+  #dash-overlay.open .chart-card:nth-child(2) { transition-delay: 0.32s; }
+  #dash-overlay.open .chart-card:nth-child(3) { transition-delay: 0.42s; grid-column: 1 / -1; }
+
+  .chart-title {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: .18em; text-transform: uppercase;
+    color: #404060; margin-bottom: 18px;
+  }
+
+  canvas { width: 100% !important; }
+
+  /* filter legend card */
+  .filter-card {
+    background: linear-gradient(160deg, #0e0e26, #0a0a1e);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 24px;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s 0.5s, transform 0.6s 0.5s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    margin-top: 18px;
+  }
+  .filter-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(64,184,240,0.3), transparent);
+  }
+  #dash-overlay.open .filter-card { opacity: 1; transform: translateY(0); }
+  .filter-title { font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#404060;margin-bottom:16px; }
+  .filter-legend { display:flex;flex-wrap:wrap;gap:12px; }
+  .legend-item { display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:10px;color:#6060a0;cursor:pointer;transition:color 0.2s; }
+  .legend-item:hover { color:#90a0d0; }
+  .legend-dot { width:10px;height:10px;border-radius:50%;flex-shrink:0; }
+
+  /* scrollbar */
+  .dash-body::-webkit-scrollbar { width:4px; }
+  .dash-body::-webkit-scrollbar-track { background:transparent; }
+  .dash-body::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.08);border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ FORM PAGE ═══════════════ -->
+<div class="av-root">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="grid-lines"></div>
+
+  <div class="av-wrap">
+    <div class="av-top fade-up">
+      <div class="av-logo">Auto<span>Val</span></div>
+      <div class="av-pill">ML Powered</div>
+    </div>
+
+    <div class="av-hero fade-up">
+      <div class="av-hero-tag">// Price Intelligence Engine</div>
+      <h1>Estimate your<br>car's <em>true value</em></h1>
+      <p>Enter vehicle details and our Random Forest model predicts its market price and segment instantly.</p>
+    </div>
+
+    <div class="av-card fade-up">
+      <div class="av-sec">
+        <div class="av-sec-n">01</div>
+        <div class="av-sec-t">Identity</div>
+        <div class="av-sec-l"></div>
+      </div>
+      <div class="av-g2">
+        <div class="av-f">
+          <label>Brand</label>
+          <select id="inp-brand">
+            <option>Maruti</option><option>Hyundai</option><option>Honda</option>
+            <option>Toyota</option><option>Ford</option><option>Volkswagen</option>
+            <option>BMW</option><option>Mercedes-Benz</option><option>Audi</option>
+            <option>Porsche</option><option>Tata</option><option>Mahindra</option>
+            <option>Renault</option><option>Nissan</option><option>Skoda</option>
+          </select>
+        </div>
+        <div class="av-f">
+          <label>Year</label>
+          <input id="inp-year" type="number" placeholder="e.g. 2018" min="1990" max="2024">
+        </div>
+      </div>
+
+      <div class="av-sec">
+        <div class="av-sec-n">02</div>
+        <div class="av-sec-t">Performance</div>
+        <div class="av-sec-l"></div>
+      </div>
+      <div class="av-g2">
+        <div class="av-f">
+          <label>Engine (CC)</label>
+          <input id="inp-engine" type="number" placeholder="e.g. 1500">
+        </div>
+        <div class="av-f">
+          <label>Power (bhp)</label>
+          <input id="inp-power" type="number" placeholder="e.g. 100">
+        </div>
+      </div>
+
+      <div class="av-sec">
+        <div class="av-sec-n">03</div>
+        <div class="av-sec-t">Configuration</div>
+        <div class="av-sec-l"></div>
+      </div>
+      <div class="av-g2">
+        <div class="av-f">
+          <label>Fuel Type</label>
+          <select id="inp-fuel"><option>Diesel</option><option>Petrol</option><option>Electric</option><option>LPG</option></select>
+        </div>
+        <div class="av-f">
+          <label>Transmission</label>
+          <select id="inp-transmission"><option>Manual</option><option>Automatic</option></select>
+        </div>
+        <div class="av-f">
+          <label>Seats</label>
+          <input id="inp-seats" type="number" placeholder="e.g. 5" min="2" max="9">
+        </div>
+        <div class="av-f">
+          <label>Owner</label>
+          <select id="inp-owner"><option>First</option><option>Second</option><option>Third</option><option>Fourth & Above</option></select>
+        </div>
+      </div>
+
+      <div class="av-sec">
+        <div class="av-sec-n">04</div>
+        <div class="av-sec-t">Usage</div>
+        <div class="av-sec-l"></div>
+      </div>
+      <div class="av-f" style="animation-delay:0.8s">
+        <label>Kilometers Driven</label>
+        <input id="inp-km" type="number" placeholder="e.g. 45000">
+      </div>
+
+      <button class="av-btn" id="predict-btn" onclick="predictPrice()">
+        <span id="btn-text">Predict Price</span>
+        <span class="arr" id="btn-arr">→</span>
+      </button>
+
+      <button class="av-btn-random" onclick="fillRandom()">
+        <span class="dice">⚄</span>
+        <span>Fill Random Sample</span>
+      </button>
+
+      <!-- DASHBOARD BUTTON -->
+      <button class="av-btn-dash" onclick="openDash()">
+        <span class="dash-icon">📊</span>
+        <span>View Market Dashboard</span>
+      </button>
+
+      <div class="av-result" id="result-box" style="display:none;">
+        <div class="av-r-row">
+          <div>
+            <span class="av-r-lbl">Estimated Market Price</span>
+            <div id="result-inr" style="font-family:'DM Mono',monospace;font-size:10px;color:#404060;margin-top:4px;">—</div>
+          </div>
+          <span class="av-r-price" id="result-price">—<small>USD</small></span>
+        </div>
+        <div class="av-r-row">
+          <span class="av-r-lbl">Segment</span>
+          <span class="av-r-cat" id="result-cat">—</span>
+        </div>
+      </div>
+
+      <div id="error-box" style="display:none;margin-top:16px;padding:14px 18px;background:rgba(220,60,60,0.08);border:1px solid rgba(220,60,60,0.25);border-radius:10px;font-family:'DM Mono',monospace;font-size:11px;color:#e06060;"></div>
+    </div>
+
+    <div class="av-foot">AutoVal © 2026 — Powered by Random Forest Regression</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════ FULLSCREEN DASHBOARD OVERLAY ═══════════════ -->
+<div id="dash-overlay">
+  <div class="dash-grid-bg"></div>
+  <div class="dash-orb1"></div>
+  <div class="dash-orb2"></div>
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="dash-title">Car Sales <em>Dashboard</em></div>
+      <div class="dash-pill">Live Data</div>
+    </div>
+    <button class="dash-close" onclick="closeDash()" title="Close">✕</button>
+  </div>
+
+  <!-- Body -->
+  <div class="dash-body">
+
+    <!-- KPI Cards -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Cars</div>
+        <div class="kpi-value">6.019K</div>
+        <div class="kpi-sub">Vehicles in dataset</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Price</div>
+        <div class="kpi-value">9.48</div>
+        <div class="kpi-sub">Lakh INR</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Mileage</div>
+        <div class="kpi-value">18.13</div>
+        <div class="kpi-sub">km/l</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Power</div>
+        <div class="kpi-value">113.25</div>
+        <div class="kpi-sub">bhp</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+
+      <!-- BAR CHART: Avg Price by Brand -->
+      <div class="chart-card">
+        <div class="chart-title">Average Price by Brand (Lakh INR)</div>
+        <svg viewBox="0 0 420 240" width="100%" style="overflow:visible">
+          <defs>
+            <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#40b8f0" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#40d4b8" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+          <!-- grid lines -->
+          <line x1="130" y1="10" x2="130" y2="210" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="200" y1="10" x2="200" y2="210" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="270" y1="10" x2="270" y2="210" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="340" y1="10" x2="340" y2="210" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="410" y1="10" x2="410" y2="210" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <!-- axis labels -->
+          <text x="130" y="225" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">0</text>
+          <text x="200" y="225" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">50</text>
+          <text x="270" y="225" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">100</text>
+          <text x="340" y="225" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">150</text>
+          <text x="410" y="225" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">200</text>
+
+          <!-- bars — scale: 1L = 1.4px, origin x=130 -->
+          <!-- Land Rover Range V8: 190 -->
+          <rect x="130" y="18" width="266" height="22" rx="4" fill="url(#barGrad)" opacity="0.9">
+            <animate attributeName="width" from="0" to="266" dur="0.8s" begin="0.1s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          </rect>
+          <text x="125" y="34" fill="#6060a0" font-size="8.5" text-anchor="end" font-family="monospace">Land Rover (V8)</text>
+          <text x="402" y="34" fill="#40b8f0" font-size="8" text-anchor="start" font-family="monospace"> 190</text>
+
+          <!-- Lamborghini: 110 -->
+          <rect x="130" y="50" width="154" height="22" rx="4" fill="url(#barGrad)" opacity="0.8">
+            <animate attributeName="width" from="0" to="154" dur="0.8s" begin="0.18s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          </rect>
+          <text x="125" y="66" fill="#6060a0" font-size="8.5" text-anchor="end" font-family="monospace">Lamborghini Gall.</text>
+          <text x="290" y="66" fill="#40b8f0" font-size="8" text-anchor="start" font-family="monospace"> 110</text>
+
+          <!-- Jaguar F Type: 90 -->
+          <rect x="130" y="82" width="126" height="22" rx="4" fill="url(#barGrad)" opacity="0.7">
+            <animate attributeName="width" from="0" to="126" dur="0.8s" begin="0.26s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          </rect>
+          <text x="125" y="98" fill="#6060a0" font-size="8.5" text-anchor="end" font-family="monospace">Jaguar F Type 5.0</text>
+          <text x="262" y="98" fill="#40b8f0" font-size="8" text-anchor="start" font-family="monospace"> 90</text>
+
+          <!-- BMW 7 Series: 80 -->
+          <rect x="130" y="114" width="112" height="22" rx="4" fill="url(#barGrad)" opacity="0.6">
+            <animate attributeName="width" from="0" to="112" dur="0.8s" begin="0.34s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          </rect>
+          <text x="125" y="130" fill="#6060a0" font-size="8.5" text-anchor="end" font-family="monospace">BMW 7 Series 740Li</text>
+          <text x="248" y="130" fill="#40b8f0" font-size="8" text-anchor="start" font-family="monospace"> 80</text>
+
+          <!-- Mercedes-Benz SL: 75 -->
+          <rect x="130" y="146" width="105" height="22" rx="4" fill="url(#barGrad)" opacity="0.5">
+            <animate attributeName="width" from="0" to="105" dur="0.8s" begin="0.42s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          </rect>
+          <text x="125" y="162" fill="#6060a0" font-size="8.5" text-anchor="end" font-family="monospace">Mercedes-Benz SL</text>
+          <text x="241" y="162" fill="#40b8f0" font-size="8" text-anchor="start" font-family="monospace"> 75</text>
+
+          <!-- Land Rover Range SD4: 60 -->
+          <rect x="130" y="178" width="84" height="22" rx="4" fill="url(#barGrad)" opacity="0.4">
+            <animate attributeName="width" from="0" to="84" dur="0.8s" begin="0.5s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          </rect>
+          <text x="125" y="194" fill="#6060a0" font-size="8.5" text-anchor="end" font-family="monospace">Land Rover (SD4)</text>
+          <text x="220" y="194" fill="#40b8f0" font-size="8" text-anchor="start" font-family="monospace"> 60</text>
+        </svg>
+      </div>
+
+      <!-- DONUT CHART: Transmission -->
+      <div class="chart-card">
+        <div class="chart-title">Transmission Split</div>
+        <svg viewBox="0 0 300 240" width="100%">
+          <defs>
+            <linearGradient id="manualGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#40b8f0"/>
+              <stop offset="100%" stop-color="#2090d0"/>
+            </linearGradient>
+            <linearGradient id="autoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#40d4b8"/>
+              <stop offset="100%" stop-color="#20a090"/>
+            </linearGradient>
+          </defs>
+          <!-- Manual: 71.42% = 257.1deg. Draw arc from -90 to 167.1 -->
+          <!-- Automatic: 28.58% = 102.9deg -->
+          <!-- cx=130, cy=120, r=80, inner r=52 -->
+
+          <!-- Manual slice (big) -->
+          <path d="M130,120 L130,40 A80,80 0 1,1 88.6,194.1 Z" fill="url(#manualGrad)" opacity="0.88">
+            <animateTransform attributeName="transform" type="scale" from="0.7 0.7" to="1 1" additive="sum"
+              dur="0.7s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"
+              transformOrigin="130 120"/>
+          </path>
+          <!-- Automatic slice (small) -->
+          <path d="M130,120 L88.6,194.1 A80,80 0 0,1 130,40 Z" fill="url(#autoGrad)" opacity="0.8">
+            <animateTransform attributeName="transform" type="scale" from="0.7 0.7" to="1 1" additive="sum"
+              dur="0.7s" begin="0.3s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"
+              transformOrigin="130 120"/>
+          </path>
+          <!-- Donut hole -->
+          <circle cx="130" cy="120" r="52" fill="#0e0e26"/>
+          <!-- Center text -->
+          <text x="130" y="114" text-anchor="middle" fill="#ede8e0" font-size="18" font-family="'Cormorant Garamond',serif" font-weight="300">71.4%</text>
+          <text x="130" y="130" text-anchor="middle" fill="#404060" font-size="8" font-family="monospace">Manual</text>
+
+          <!-- Legend -->
+          <rect x="220" y="95" width="8" height="8" rx="2" fill="#40b8f0"/>
+          <text x="233" y="103" fill="#6060a0" font-size="9" font-family="monospace">Manual</text>
+          <text x="233" y="114" fill="#40b8f0" font-size="10" font-family="monospace" font-weight="bold">71.42%</text>
+          <text x="233" y="124" fill="#505080" font-size="8" font-family="monospace">4.3K cars</text>
+
+          <rect x="220" y="140" width="8" height="8" rx="2" fill="#40d4b8"/>
+          <text x="233" y="148" fill="#6060a0" font-size="9" font-family="monospace">Automatic</text>
+          <text x="233" y="159" fill="#40d4b8" font-size="10" font-family="monospace" font-weight="bold">28.58%</text>
+          <text x="233" y="169" fill="#505080" font-size="8" font-family="monospace">1.72K cars</text>
+        </svg>
+      </div>
+
+      <!-- LINE CHART: Avg Price Over Years -->
+      <div class="chart-card" style="overflow:hidden;">
+        <div class="chart-title">Average Price Over Years (Lakh INR)</div>
+        <!-- wrapper clips the SVG so it never bleeds outside the card -->
+        <div style="width:100%;overflow:hidden;border-radius:8px;position:relative;" id="line-wrap">
+          <svg id="lineSvg" viewBox="0 0 860 190" width="100%" style="display:block;">
+            <defs>
+              <linearGradient id="lineAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#40b8f0" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#40b8f0" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="lineClip">
+                <rect x="50" y="0" width="0" height="160" id="lineClipRect"/>
+              </clipPath>
+            </defs>
+
+            <!-- Y axis labels -->
+            <text x="44" y="13"  fill="#303060" font-size="9" text-anchor="end" font-family="monospace">20L</text>
+            <text x="44" y="48"  fill="#303060" font-size="9" text-anchor="end" font-family="monospace">15L</text>
+            <text x="44" y="83"  fill="#303060" font-size="9" text-anchor="end" font-family="monospace">10L</text>
+            <text x="44" y="118" fill="#303060" font-size="9" text-anchor="end" font-family="monospace">5L</text>
+            <text x="44" y="153" fill="#303060" font-size="9" text-anchor="end" font-family="monospace">0</text>
+
+            <!-- Grid lines (contained within chart area) -->
+            <line x1="50" y1="10"  x2="855" y2="10"  stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="50" y1="45"  x2="855" y2="45"  stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="50" y1="80"  x2="855" y2="80"  stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="50" y1="115" x2="855" y2="115" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="50" y1="150" x2="855" y2="150" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+            <!-- X axis labels -->
+            <text x="50"  y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">1998</text>
+            <text x="172" y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">2002</text>
+            <text x="294" y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">2006</text>
+            <text x="416" y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">2010</text>
+            <text x="538" y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">2014</text>
+            <text x="660" y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">2018</text>
+            <text x="855" y="170" fill="#303060" font-size="9" text-anchor="middle" font-family="monospace">2020</text>
+
+            <!--
+              x = 50 + (yr-1998)/(2020-1998)*805
+              y = 150 - (val/20)*140
+              1998=0.5→50,146 | 1999=0.6→87,146 | 2000=0.7→123,145
+              2001=0.8→160,144 | 2002=0.9→196,144 | 2003=1.0→233,143
+              2004=1.1→269,142 | 2005=1.3→306,141 | 2006=1.5→342,139
+              2007=1.7→379,138 | 2008=2.0→415,136 | 2009=2.5→452,132
+              2010=3.0→488,129 | 2011=3.8→525,123 | 2012=4.5→561,118
+              2013=5.5→598,111 | 2014=7.0→634,101 | 2015=9.0→671,87
+              2016=11.5→707,69 | 2017=14.0→744,52 | 2018=17.0→780,31
+              2019=19.5→817,14 | 2020=20.0→855,10
+            -->
+            <g clip-path="url(#lineClip)">
+              <polygon
+                points="50,146 87,146 123,145 160,144 196,144 233,143 269,142 306,141 342,139 379,138 415,136 452,132 488,129 525,123 561,118 598,111 634,101 671,87 707,69 744,52 780,31 817,14 855,10 855,150 50,150"
+                fill="url(#lineAreaGrad)"/>
+              <polyline
+                points="50,146 87,146 123,145 160,144 196,144 233,143 269,142 306,141 342,139 379,138 415,136 452,132 488,129 525,123 561,118 598,111 634,101 671,87 707,69 744,52 780,31 817,14 855,10"
+                fill="none" stroke="#40b8f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            </g>
+
+            <!-- Interactive hover dots — visible on mouseover via JS -->
+            <!-- Crosshair line (shown on hover) -->
+            <line id="crosshair" x1="0" y1="10" x2="0" y2="150" stroke="rgba(64,184,240,0.3)" stroke-width="1" stroke-dasharray="4,3" opacity="0"/>
+            <!-- Hover dot -->
+            <circle id="hoverDot" cx="0" cy="0" r="5" fill="#40d4b8" stroke="#0e0e26" stroke-width="2" opacity="0"/>
+            <!-- Tooltip box -->
+            <g id="lineTooltip" opacity="0">
+              <rect id="ttBox" x="0" y="0" width="72" height="34" rx="6" fill="#0e0e26" stroke="rgba(64,184,240,0.35)" stroke-width="1"/>
+              <text id="ttYear" x="0" y="0" fill="#404060" font-size="8" font-family="monospace"/>
+              <text id="ttVal"  x="0" y="0" fill="#40b8f0" font-size="11" font-family="monospace" font-weight="bold"/>
+            </g>
+
+            <!-- Invisible hover area -->
+            <rect id="hoverArea" x="50" y="0" width="805" height="155" fill="transparent"
+              onmousemove="lineHover(evt)" onmouseleave="lineLeave()"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Fuel type INTERACTIVE filter card -->
+    <div class="filter-card" style="position:relative;">
+      <div class="filter-title">Fuel Type / Location / Year — Filters</div>
+      <div class="filter-legend" id="fuelLegend">
+        <div class="legend-item fuel-btn" data-fuel="CNG"      data-color="#f0c040" data-pct="2.1"  data-count="126"  onclick="fuelClick(this)"><div class="legend-dot" style="background:#f0c040"></div>CNG</div>
+        <div class="legend-item fuel-btn" data-fuel="Diesel"   data-color="#40b8f0" data-pct="38.4" data-count="2311" onclick="fuelClick(this)"><div class="legend-dot" style="background:#40b8f0"></div>Diesel</div>
+        <div class="legend-item fuel-btn" data-fuel="Electric" data-color="#40d4b8" data-pct="0.4"  data-count="24"   onclick="fuelClick(this)"><div class="legend-dot" style="background:#40d4b8"></div>Electric</div>
+        <div class="legend-item fuel-btn" data-fuel="LPG"      data-color="#e8843a" data-pct="0.6"  data-count="36"   onclick="fuelClick(this)"><div class="legend-dot" style="background:#e8843a"></div>LPG</div>
+        <div class="legend-item fuel-btn" data-fuel="Petrol"   data-color="#a060f0" data-pct="58.5" data-count="3522" onclick="fuelClick(this)"><div class="legend-dot" style="background:#a060f0"></div>Petrol</div>
+      </div>
+      <!-- Fuel info popup -->
+      <div id="fuelPopup" style="display:none;margin-top:16px;padding:14px 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;animation:popIn 0.3s cubic-bezier(0.16,1,0.3,1);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div id="fpDot" style="width:10px;height:10px;border-radius:50%;flex-shrink:0;"></div>
+          <span id="fpName" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#ede8e0;"></span>
+          <span style="font-family:'DM Mono',monospace;font-size:9px;color:#404060;letter-spacing:.14em;">FUEL TYPE</span>
+        </div>
+        <div style="display:flex;gap:28px;">
+          <div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.16em;color:#404060;margin-bottom:4px;">CARS</div>
+            <div id="fpCount" style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;background:linear-gradient(90deg,#60b8f0,#40d4b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"></div>
+          </div>
+          <div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.16em;color:#404060;margin-bottom:4px;">SHARE</div>
+            <div id="fpPct" style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;background:linear-gradient(90deg,#f0c040,#e8843a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"></div>
+          </div>
+          <div style="flex:1;display:flex;align-items:flex-end;">
+            <div style="width:100%;height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;">
+              <div id="fpBar" style="height:100%;border-radius:2px;transition:width 0.6s cubic-bezier(0.16,1,0.3,1);width:0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dash-body -->
+</div><!-- /dash-overlay -->
+
+
+<script>
+/* ─── FORM LOGIC (unchanged) ─── */
+async function predictPrice() {
+  const btn=document.getElementById('predict-btn'),btnText=document.getElementById('btn-text'),errBox=document.getElementById('error-box'),resBox=document.getElementById('result-box');
+  const brand=document.getElementById('inp-brand').value,year=document.getElementById('inp-year').value,engine=document.getElementById('inp-engine').value,power=document.getElementById('inp-power').value,fuel=document.getElementById('inp-fuel').value,trans=document.getElementById('inp-transmission').value,seats=document.getElementById('inp-seats').value,owner=document.getElementById('inp-owner').value,km=document.getElementById('inp-km').value;
+  if(!year||!engine||!power||!seats||!km){showError('Please fill in all fields before predicting.');return;}
+  btn.disabled=true;btnText.textContent='Predicting…';errBox.style.display='none';resBox.style.display='none';
+  try{
+    const res=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Brand:brand,Year:year,Engine:engine,Power:power,Fuel_Type:fuel,Transmission:trans,Seats:seats,Owner_Type:owner,Kilometers_Driven:km})});
+    const data=await res.json();
+    if(!res.ok||data.error){showError(data.error||'Server returned an error.');return;}
+    const lakhs=parseFloat(data.predicted_price).toFixed(2);
+    const inrTotal=parseFloat(data.predicted_price)*100000;
+    const usd=(inrTotal/83).toFixed(0);
+    document.getElementById('result-price').innerHTML='$'+parseInt(usd).toLocaleString('en-US')+'<small>USD</small>';
+    document.getElementById('result-inr').textContent='₹ '+lakhs+' Lakh';
+    document.getElementById('result-cat').textContent=data.car_type;
+    resBox.style.display='block';resBox.style.animation='none';resBox.offsetHeight;resBox.style.animation='';
+  }catch(err){showError('Could not reach the server. Make sure Flask is running.');}
+  finally{btn.disabled=false;btnText.textContent='Predict Price';}
+}
+
+function showError(msg){const e=document.getElementById('error-box');e.textContent='⚠ '+msg;e.style.display='block';}
+
+function fillRandom(){
+  const brands=['Maruti','Hyundai','Honda','Toyota','Ford','Volkswagen','BMW','Mercedes-Benz','Audi','Porsche','Tata','Mahindra','Renault','Nissan','Skoda'];
+  const fuels=['Diesel','Petrol','Petrol','Diesel','Electric','LPG'],trans=['Manual','Automatic'],owners=['First','Second','Third'],seatOpts=[5,5,5,7,4,2];
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)],rnd=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+  const brand=pick(brands);
+  const brandEl=document.getElementById('inp-brand');
+  for(let i=0;i<brandEl.options.length;i++){if(brandEl.options[i].value===brand){brandEl.selectedIndex=i;break;}}
+  document.getElementById('inp-year').value=rnd(2010,2023);
+  const cc=rnd(800,4000);
+  document.getElementById('inp-engine').value=cc;
+  document.getElementById('inp-power').value=Math.round(cc*(0.04+Math.random()*0.04));
+  const fuel=pick(fuels);
+  const fuelEl=document.getElementById('inp-fuel');
+  for(let i=0;i<fuelEl.options.length;i++){if(fuelEl.options[i].value===fuel){fuelEl.selectedIndex=i;break;}}
+  const t=pick(trans);
+  const transEl=document.getElementById('inp-transmission');
+  for(let i=0;i<transEl.options.length;i++){if(transEl.options[i].value===t){transEl.selectedIndex=i;break;}}
+  document.getElementById('inp-seats').value=pick(seatOpts);
+  const o=pick(owners);
+  const ownerEl=document.getElementById('inp-owner');
+  for(let i=0;i<ownerEl.options.length;i++){if(ownerEl.options[i].value===o){ownerEl.selectedIndex=i;break;}}
+  const year=parseInt(document.getElementById('inp-year').value);
+  const age=2025-year;
+  document.getElementById('inp-km').value=rnd(age*5000,age*20000);
+  document.querySelectorAll('.av-f input,.av-f select').forEach(el=>{
+    el.style.transition='border-color 0s';el.style.borderColor='rgba(240,192,64,0.6)';
+    setTimeout(()=>{el.style.transition='border-color 0.6s';el.style.borderColor='';},50);
+  });
+}
+
+/* ─── DASHBOARD LOGIC ─── */
+function openDash() {
+  document.getElementById('dash-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // animate line chart clip
+  setTimeout(() => {
+    const r = document.getElementById('lineClipRect');
+    if (r) r.setAttribute('width', '810');
+  }, 300);
+}
+function closeDash() {
+  document.getElementById('dash-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  // reset clip for re-animation next open
+  const r = document.getElementById('lineClipRect');
+  if (r) r.setAttribute('width', '0');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDash(); });
+
+/* ── LINE CHART HOVER ── */
+const lineData = [
+  {yr:1998,val:0.5,x:50,y:146},{yr:1999,val:0.6,x:87,y:146},{yr:2000,val:0.7,x:123,y:145},
+  {yr:2001,val:0.8,x:160,y:144},{yr:2002,val:0.9,x:196,y:144},{yr:2003,val:1.0,x:233,y:143},
+  {yr:2004,val:1.1,x:269,y:142},{yr:2005,val:1.3,x:306,y:141},{yr:2006,val:1.5,x:342,y:139},
+  {yr:2007,val:1.7,x:379,y:138},{yr:2008,val:2.0,x:415,y:136},{yr:2009,val:2.5,x:452,y:132},
+  {yr:2010,val:3.0,x:488,y:129},{yr:2011,val:3.8,x:525,y:123},{yr:2012,val:4.5,x:561,y:118},
+  {yr:2013,val:5.5,x:598,y:111},{yr:2014,val:7.0,x:634,y:101},{yr:2015,val:9.0,x:671,y:87},
+  {yr:2016,val:11.5,x:707,y:69},{yr:2017,val:14.0,x:744,y:52},{yr:2018,val:17.0,x:780,y:31},
+  {yr:2019,val:19.5,x:817,y:14},{yr:2020,val:20.0,x:855,y:10}
+];
+
+function lineHover(evt) {
+  const svg   = document.getElementById('lineSvg');
+  const rect  = svg.getBoundingClientRect();
+  const scaleX = 860 / rect.width;
+  const mouseX = (evt.clientX - rect.left) * scaleX;
+
+  // find nearest data point
+  let nearest = lineData[0], minD = Infinity;
+  lineData.forEach(d => { const dist = Math.abs(d.x - mouseX); if (dist < minD) { minD = dist; nearest = d; } });
+
+  const cross = document.getElementById('crosshair');
+  const dot   = document.getElementById('hoverDot');
+  const ttG   = document.getElementById('lineTooltip');
+  const ttBox = document.getElementById('ttBox');
+  const ttYear = document.getElementById('ttYear');
+  const ttVal  = document.getElementById('ttVal');
+
+  cross.setAttribute('x1', nearest.x); cross.setAttribute('x2', nearest.x);
+  cross.setAttribute('opacity', '1');
+
+  dot.setAttribute('cx', nearest.x); dot.setAttribute('cy', nearest.y);
+  dot.setAttribute('opacity', '1');
+
+  // position tooltip: flip left if near right edge
+  const ttX = nearest.x > 700 ? nearest.x - 80 : nearest.x + 8;
+  const ttY = Math.max(5, nearest.y - 20);
+  ttBox.setAttribute('x', ttX); ttBox.setAttribute('y', ttY);
+  ttYear.setAttribute('x', ttX + 6); ttYear.setAttribute('y', ttY + 12);
+  ttVal.setAttribute('x',  ttX + 6); ttVal.setAttribute('y', ttY + 27);
+  ttYear.textContent = nearest.yr;
+  ttVal.textContent  = '₹ ' + nearest.val + 'L';
+  ttG.setAttribute('opacity', '1');
+}
+
+function lineLeave() {
+  document.getElementById('crosshair').setAttribute('opacity','0');
+  document.getElementById('hoverDot').setAttribute('opacity','0');
+  document.getElementById('lineTooltip').setAttribute('opacity','0');
+}
+
+/* ── FUEL FILTER ── */
+let activeFuel = null;
+function fuelClick(el) {
+  const fuel  = el.dataset.fuel;
+  const popup = document.getElementById('fuelPopup');
+
+  if (activeFuel === fuel) {
+    // deselect
+    activeFuel = null;
+    popup.style.display = 'none';
+    document.querySelectorAll('.fuel-btn').forEach(b => b.style.opacity = '1');
+    return;
+  }
+  activeFuel = fuel;
+
+  // highlight selected, dim others
+  document.querySelectorAll('.fuel-btn').forEach(b => {
+    b.style.opacity = b.dataset.fuel === fuel ? '1' : '0.35';
+    b.style.color   = b.dataset.fuel === fuel ? '#ede8e0' : '';
+  });
+
+  // populate popup
+  document.getElementById('fpDot').style.background   = el.dataset.color;
+  document.getElementById('fpName').textContent        = fuel;
+  document.getElementById('fpName').style.color        = el.dataset.color;
+  document.getElementById('fpCount').textContent       = parseInt(el.dataset.count).toLocaleString();
+  document.getElementById('fpPct').textContent         = el.dataset.pct + '%';
+  document.getElementById('fpBar').style.background    = el.dataset.color;
+  document.getElementById('fpBar').style.width         = '0%';
+
+  popup.style.display = 'block';
+  // animate bar
+  setTimeout(() => {
+    document.getElementById('fpBar').style.width = el.dataset.pct + '%';
+  }, 50);
+}
+</script>
+</body>
+</html>
